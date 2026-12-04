@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>鑲嵌摺紙生成與模擬系統｜Origami Tessellashen Studio</title>
+  <meta name="description" content="專業的鑲嵌摺紙生成、3D 線上即時模擬與紙本實體列印系統，支援正方形扭轉、三浦摺疊、水彈、吉村與六角風車等多種數學摺紙鑲嵌。" />
+
+  <!-- Google Fonts：繁體中文與等寬數學字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 Free：全站統一圖示系統 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- 主樣式表 -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 頂部導覽列 -->
+  <header class="app-header no-print">
+    <div class="header-left">
+      <button id="btn-toggle-sidebar" class="icon-btn mobile-only" aria-label="開啟參數面板" title="開啟參數面板">
+        <i class="fa-solid fa-sliders"></i>
+      </button>
+      <div class="brand-logo">
+        <span class="brand-icon"><i class="fa-solid fa-shapes"></i></span>
+        <div class="brand-text">
+          <h1>鑲嵌摺紙生成與模擬系統</h1>
+          <span class="brand-sub">Origami Tessellashen Studio</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 視圖切換群組 -->
+    <nav class="view-switcher" aria-label="視圖模式切換">
+      <button class="view-btn active" data-view="split" title="2D / 3D 分割檢視">
+        <i class="fa-solid fa-table-columns"></i>
+        <span>分割視圖</span>
+      </button>
+      <button class="view-btn" data-view="2d" title="僅檢視 2D 展開圖">
+        <i class="fa-solid fa-drafting-compass"></i>
+        <span>2D 展開圖</span>
+      </button>
+      <button class="view-btn" data-view="3d" title="僅檢視 3D 模擬">
+        <i class="fa-solid fa-cube"></i>
+        <span>3D 模擬</span>
+      </button>
+    </nav>
+
+    <!-- 右側快捷操作 -->
+    <div class="header-actions">
+      <button id="btn-open-print-modal" class="btn btn-primary" title="設定並印製成紙本實體">
+        <i class="fa-solid fa-print"></i>
+        <span class="btn-label">紙本列印</span>
+      </button>
+      <button id="btn-export-svg" class="btn btn-secondary" title="匯出向量 SVG 摺痕檔">
+        <i class="fa-solid fa-file-code"></i>
+        <span class="btn-label">SVG</span>
+      </button>
+      <button id="btn-export-png" class="btn btn-secondary" title="匯出高解析度 PNG">
+        <i class="fa-solid fa-file-image"></i>
+        <span class="btn-label">PNG</span>
+      </button>
+      <button id="btn-theme-toggle" class="icon-btn" title="切換深色／淺色介面" aria-label="切換深色或淺色介面">
+        <i class="fa-solid fa-sun"></i>
+      </button>
+      <button id="btn-help-modal" class="icon-btn" title="摺紙符號與操作說明" aria-label="操作說明">
+        <i class="fa-solid fa-circle-question"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主要工作區容器 -->
+  <div class="app-workspace no-print">
+    <!-- 左側控制面板（響應式抽屜） -->
+    <aside id="control-sidebar" class="control-sidebar" aria-label="鑲嵌摺紙參數控制面板">
+      <div class="sidebar-mobile-header mobile-only">
+        <span><i class="fa-solid fa-sliders"></i> 摺紙參數設定</span>
+        <button id="btn-close-sidebar" class="icon-btn" aria-label="關閉參數面板">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- 區塊 1：選擇鑲嵌圖樣 -->
+        <section class="panel-card">
+          <div class="panel-title">
+            <i class="fa-solid fa-layer-group"></i>
+            <h2>鑲嵌摺紙樣式</h2>
+          </div>
+          <div class="pattern-grid" id="pattern-selector">
+            <button class="pattern-card active" data-pattern="square-twist">
+              <i class="fa-solid fa-arrows-spin"></i>
+              <strong>正方形扭轉</strong>
+              <small>Square Twist</small>
+            </button>
+            <button class="pattern-card" data-pattern="miura-ori">
+              <i class="fa-solid fa-wave-square"></i>
+              <strong>三浦摺疊</strong>
+              <small>Miura-ori</small>
+            </button>
+            <button class="pattern-card" data-pattern="waterbomb">
+              <i class="fa-solid fa-diamond"></i>
+              <strong>水彈鑲嵌</strong>
+              <small>Waterbomb</small>
+            </button>
+            <button class="pattern-card" data-pattern="yoshimura">
+              <i class="fa-solid fa-draw-polygon"></i>
+              <strong>吉村摺疊</strong>
+              <small>Yoshimura</small>
+            </button>
+            <button class="pattern-card" data-pattern="hex-twist">
+              <i class="fa-solid fa-snowflake"></i>
+              <strong>六角風車</strong>
+              <small>Hexagon Twist</small>
+            </button>
+            <button class="pattern-card" data-pattern="pleat-grid">
+              <i class="fa-solid fa-bars-staggered"></i>
+              <strong>波浪百褶</strong>
+              <small>Pleat Grid</small>
+            </button>
+          </div>
+        </section>
+
+        <!-- 區塊 2：幾何參數微調 -->
+        <section class="panel-card">
+          <div class="panel-title">
+            <i class="fa-solid fa-ruler-combined"></i>
+            <h2>幾何參數設定</h2>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="input-cols"><i class="fa-solid fa-arrows-left-right"></i> 水平重複數（欄）</label>
+              <span class="value-badge" id="val-cols">3</span>
+            </div>
+            <input type="range" id="input-cols" min="1" max="8" step="1" value="3" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="input-rows"><i class="fa-solid fa-arrows-up-down"></i> 垂直重複數（列）</label>
+              <span class="value-badge" id="val-rows">3</span>
+            </div>
+            <input type="range" id="input-rows" min="1" max="8" step="1" value="3" />
+          </div>
+
+          <div class="control-group" id="group-angle">
+            <div class="control-label">
+              <label for="input-angle"><i class="fa-solid fa-compass-drafting"></i> 幾何傾斜角／扭轉度</label>
+              <span class="value-badge" id="val-angle">60°</span>
+            </div>
+            <input type="range" id="input-angle" min="35" max="82" step="1" value="60" />
+          </div>
+
+          <div class="control-group" id="group-ratio">
+            <div class="control-label">
+              <label for="input-ratio"><i class="fa-solid fa-expand"></i> 扭轉核心比例</label>
+              <span class="value-badge" id="val-ratio">0.34</span>
+            </div>
+            <input type="range" id="input-ratio" min="0.18" max="0.46" step="0.02" value="0.34" />
+          </div>
+
+          <div class="control-row-buttons">
+            <button id="btn-invert-mv" class="btn btn-outline btn-sm">
+              <i class="fa-solid fa-repeat"></i> 反轉山谷線
+            </button>
+            <button id="btn-reset-params" class="btn btn-outline btn-sm">
+              <i class="fa-solid fa-rotate-left"></i> 重置參數
+            </button>
+          </div>
+        </section>
+
+        <!-- 區塊 3：紙張外觀與正反面設定 -->
+        <section class="panel-card">
+          <div class="panel-title">
+            <i class="fa-solid fa-palette"></i>
+            <h2>紙張材質與正反面</h2>
+          </div>
+
+          <div class="color-pickers">
+            <div class="color-field">
+              <label for="input-front-color"><i class="fa-solid fa-square"></i> 正面紙色</label>
+              <input type="color" id="input-front-color" value="#f8fafc" />
+            </div>
+            <div class="color-field">
+              <label for="input-back-color"><i class="fa-solid fa-square-full"></i> 背面紙色</label>
+              <input type="color" id="input-back-color" value="#7c3aed" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="select-pattern-fill"><i class="fa-solid fa-swatchbook"></i> 背面花紋樣式（雙面列印用）</label>
+            </div>
+            <select id="select-pattern-fill" class="form-select">
+              <option value="solid">純色和紙質感</option>
+              <option value="seigaiha" selected>和風青海波紋</option>
+              <option value="geometric">幾何菱格鑲嵌</option>
+              <option value="gradient">極光漸層色彩</option>
+              <option value="custom">自訂上傳圖片…</option>
+            </select>
+          </div>
+
+          <div class="control-group hidden" id="custom-texture-group">
+            <label class="file-upload-btn" for="input-custom-image">
+              <i class="fa-solid fa-upload"></i> 選擇背面圖案圖片
+            </label>
+            <input type="file" id="input-custom-image" accept="image/*" hidden />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="select-line-style"><i class="fa-solid fa-pen-ruler"></i> 摺線符號標準</label>
+            </div>
+            <select id="select-line-style" class="form-select">
+              <option value="standard">國際色彩（藍實線山／紅虛線谷）</option>
+              <option value="classic">傳統線型（長一點鏈線山／虛線谷）</option>
+              <option value="mono">黑白省墨列印（實線山／虛線谷）</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- 區塊 4：摺紙數學定理即時分析 -->
+        <section class="panel-card math-panel">
+          <div class="panel-title">
+            <i class="fa-solid fa-square-root-variable"></i>
+            <h2>摺紙數學即時驗證</h2>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-item mountain">
+              <span class="stat-label"><i class="fa-solid fa-caret-up"></i> 山線 (M)</span>
+              <strong id="stat-mountain">0</strong>
+            </div>
+            <div class="stat-item valley">
+              <span class="stat-label"><i class="fa-solid fa-caret-down"></i> 谷線 (V)</span>
+              <strong id="stat-valley">0</strong>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label"><i class="fa-solid fa-circle-nodes"></i> 頂點數</span>
+              <strong id="stat-vertices">0</strong>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label"><i class="fa-solid fa-vector-square"></i> 多邊形面</span>
+              <strong id="stat-faces">0</strong>
+            </div>
+          </div>
+
+          <div class="theorem-list">
+            <div class="theorem-item" id="theorem-maekawa">
+              <i class="fa-solid fa-circle-check"></i>
+              <div>
+                <strong>前川定理 (Maekawa)</strong>
+                <small id="maekawa-desc">檢查所有內部頂點 |M - V| = 2</small>
+              </div>
+            </div>
+            <div class="theorem-item" id="theorem-kawasaki">
+              <i class="fa-solid fa-circle-check"></i>
+              <div>
+                <strong>川崎定理 (Kawasaki)</strong>
+                <small id="kawasaki-desc">檢查交替角總和是否為 180°</small>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- 行動裝置側邊欄遮罩 -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- 右側主畫布視區（2D + 3D） -->
+    <main id="canvas-stage" class="canvas-stage view-split">
+      <!-- 2D 摺痕展開圖面板 -->
+      <section class="stage-pane pane-2d" id="pane-2d" aria-label="2D 摺痕展開圖">
+        <div class="pane-toolbar">
+          <div class="pane-title">
+            <i class="fa-solid fa-drafting-compass"></i>
+            <span>2D 摺痕展開圖 (Crease Pattern)</span>
+          </div>
+          <div class="pane-controls">
+            <button id="btn-edit-cp-mode" class="tool-pill" title="開啟後可直接點擊 2D 摺線切換山線／谷線">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>點擊切換山谷</span>
+            </button>
+            <button id="btn-toggle-labels" class="tool-pill active" title="顯示或隱藏山谷線圖例">
+              <i class="fa-solid fa-tags"></i>
+              <span>圖例</span>
+            </button>
+            <button id="btn-2d-zoom-in" class="icon-btn-sm" title="放大展開圖"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+            <button id="btn-2d-zoom-out" class="icon-btn-sm" title="縮小展開圖"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+            <button id="btn-2d-reset" class="icon-btn-sm" title="重置展開圖視角"><i class="fa-solid fa-compress"></i></button>
+          </div>
+        </div>
+
+        <div class="pane-body svg-viewport" id="svg-viewport">
+          <svg id="cp-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="鑲嵌摺紙展開圖"></svg>
+
+          <!-- 2D 浮動圖例 -->
+          <div class="cp-legend" id="cp-legend">
+            <div class="legend-item">
+              <span class="legend-line mountain"></span>
+              <span><i class="fa-solid fa-mountain"></i> 山線 (M) 往外凸折</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-line valley"></span>
+              <span><i class="fa-solid fa-chevron-down"></i> 谷線 (V) 往內凹折</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-line border"></span>
+              <span><i class="fa-solid fa-scissors"></i> 邊界裁切線</span>
+            </div>
+          </div>
+
+          <!-- 互動編輯提示 -->
+          <div class="cp-edit-banner hidden" id="cp-edit-banner">
+            <i class="fa-solid fa-hand-pointer"></i>
+            <span>編輯模式已啟動：點擊任一條內部摺痕即可切換「山線／谷線」，並即時觀察前川定理變化！</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3D 線上模擬器面板 -->
+      <section class="stage-pane pane-3d" id="pane-3d" aria-label="3D 摺紙線上模擬器">
+        <div class="pane-toolbar">
+          <div class="pane-title">
+            <i class="fa-solid fa-cube"></i>
+            <span>3D 即時摺疊模擬</span>
+          </div>
+          <div class="pane-controls">
+            <button id="btn-3d-solid" class="tool-pill active" title="實體和紙光影">
+              <i class="fa-solid fa-gem"></i>
+              <span>實體</span>
+            </button>
+            <button id="btn-3d-backlit" class="tool-pill" title="逆光透視模式，欣賞鑲嵌層疊光影">
+              <i class="fa-solid fa-lightbulb"></i>
+              <span>逆光透視</span>
+            </button>
+            <button id="btn-3d-wireframe" class="tool-pill" title="幾何網格線框">
+              <i class="fa-solid fa-border-all"></i>
+              <span>線框</span>
+            </button>
+            <button id="btn-3d-reset-cam" class="icon-btn-sm" title="重置 3D 視角"><i class="fa-solid fa-video"></i></button>
+          </div>
+        </div>
+
+        <div class="pane-body three-viewport" id="three-viewport">
+          <canvas id="three-canvas"></canvas>
+
+          <!-- 3D 快速視角按鈕 -->
+          <div class="cam-presets">
+            <button class="cam-btn" data-cam="iso" title="立體等角視角"><i class="fa-solid fa-cubes"></i></button>
+            <button class="cam-btn" data-cam="top" title="正面俯視"><i class="fa-solid fa-arrow-down-short-wide"></i></button>
+            <button class="cam-btn" data-cam="side" title="側面視角"><i class="fa-solid fa-arrows-left-right-to-line"></i></button>
+            <button class="cam-btn" data-cam="back" title="翻轉至背面"><i class="fa-solid fa-rotate"></i></button>
+          </div>
+
+          <!-- 3D 底部摺疊動畫控制條 -->
+          <div class="fold-dock">
+            <button id="btn-play-fold" class="play-btn" title="自動播放／暫停摺疊動畫" aria-label="播放或暫停摺疊動畫">
+              <i class="fa-solid fa-play"></i>
+            </button>
+            <div class="fold-slider-wrap">
+              <div class="fold-slider-header">
+                <span><i class="fa-solid fa-hands-holding-circle"></i> 摺疊進度</span>
+                <strong id="val-fold-percent">55%</strong>
+              </div>
+              <input type="range" id="input-fold-progress" min="0" max="100" step="0.5" value="55" />
+            </div>
+            <button id="btn-fold-flat" class="dock-mini-btn" title="完全攤平 (0%)">
+              <i class="fa-solid fa-minimize"></i>
+            </button>
+            <button id="btn-fold-full" class="dock-mini-btn" title="完全摺疊 (100%)">
+              <i class="fa-solid fa-maximize"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 頁尾：嚴格依需求配置 FB 粉絲專頁於 Copyright 上方 -->
+  <footer class="app-footer no-print">
+    <div class="footer-social">
+      <a href="https://www.facebook.com/happyliyuchilltiger/" target="_blank" rel="noopener noreferrer" class="fb-fanpage-link" title="前往 快樂鯉魚秋老虎 Facebook 粉絲專頁">
+        <i class="fa-brands fa-facebook"></i>
+        <span>快樂鯉魚秋老虎</span>
+      </a>
+    </div>
+    <div class="footer-copyright">
+      Copyright &copy; Liyuchiutiger Gongminshen
+    </div>
+  </footer>
+
+  <!-- 左下角可自由拖曳吉祥物（懸停霓虹彩色發光 + 抖動） -->
+  <div id="mascot-widget" class="mascot-widget no-print" role="button" tabindex="0" aria-label="可拖曳的快樂鯉魚秋老虎吉祥物，雙擊可回到左下角" title="按住可拖曳到任何地方｜雙擊歸位">
+    <div class="mascot-tooltip">
+      <i class="fa-solid fa-up-down-left-right"></i> 拖曳我到任何地方！
+    </div>
+    <img src="image/LiyuChillGuy.svg" alt="LiyuChillGuy 吉祥物" class="mascot-img" draggable="false" />
+  </div>
+
+  <!-- 紙本實體列印設定彈窗 -->
+  <div id="print-modal" class="modal-overlay no-print hidden" role="dialog" aria-modal="true" aria-labelledby="print-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="print-modal-title"><i class="fa-solid fa-print"></i> 紙本實體列印設定</h3>
+        <button class="icon-btn modal-close" data-close="print-modal" aria-label="關閉視窗">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="print-options-grid">
+          <div class="control-group">
+            <label for="print-paper-size"><i class="fa-solid fa-file"></i> 紙張規格</label>
+            <select id="print-paper-size" class="form-select">
+              <option value="a4" selected>A4 標準紙（210 × 297 mm）</option>
+              <option value="square15">正方形色紙（150 × 150 mm）</option>
+              <option value="square20">大正方形紙（200 × 200 mm）</option>
+              <option value="letter">Letter 美規（216 × 279 mm）</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="print-line-opacity"><i class="fa-solid fa-droplet"></i> 列印摺線深淺（淡色更美觀）</label>
+            <select id="print-line-opacity" class="form-select">
+              <option value="1">標準清晰（100%）</option>
+              <option value="0.65" selected>柔淡建議（65%，摺完不搶戲）</option>
+              <option value="0.38">極淡壓線（38%，適合進階作品）</option>
+            </select>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="print-include-legend" checked />
+            <span><i class="fa-solid fa-book-open"></i> 附印山谷線符號說明與數學定理資訊欄</span>
+          </label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="print-include-crop" checked />
+            <span><i class="fa-solid fa-crop-simple"></i> 顯示外框裁切角標（方便美工刀／剪刀對齊）</span>
+          </label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="print-include-back" />
+            <span><i class="fa-solid fa-clone"></i> 附印第 2 頁「背面花紋圖案」（適合雙面列印）</span>
+          </label>
+        </div>
+
+        <div class="print-tip-box">
+          <i class="fa-solid fa-circle-info"></i>
+          <p>建議使用 <strong>80–120 gsm</strong> 影印紙或雲彩紙列印；列印前可先用沒水的原子筆搭配直尺沿線輕壓預折痕（Scoring），摺疊效果會更加俐落立體！</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary modal-close" data-close="print-modal">
+          <i class="fa-solid fa-xmark"></i> 取消
+        </button>
+        <button id="btn-confirm-print" class="btn btn-primary">
+          <i class="fa-solid fa-print"></i> 立即列印實體圖紙
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 操作與摺紙數學說明彈窗 -->
+  <div id="help-modal" class="modal-overlay no-print hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="help-modal-title"><i class="fa-solid fa-graduation-cap"></i> 摺紙符號與操作指南</h3>
+        <button class="icon-btn modal-close" data-close="help-modal" aria-label="關閉視窗">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body help-content">
+        <div class="help-section">
+          <h4><i class="fa-solid fa-pen-ruler"></i> 標準摺紙符號</h4>
+          <ul>
+            <li><strong class="text-mountain">山線（Mountain Fold）</strong>：藍色實線（或長一點鏈線），將紙張往後方摺疊，使摺線朝向自己凸起如山峰。</li>
+            <li><strong class="text-valley">谷線（Valley Fold）</strong>：紅色虛線，將紙張往前方摺疊，使摺線凹陷如山谷。</li>
+          </ul>
+        </div>
+        <div class="help-section">
+          <h4><i class="fa-solid fa-calculator"></i> 鑲嵌摺紙核心數學定理</h4>
+          <ul>
+            <li><strong>前川定理（Maekawa's Theorem）</strong>：在可平摺的摺痕圖中，任意一個內部頂點周圍的山線數（M）與谷線數（V）之差的絕對值恆為 2，即 |M - V| = 2。</li>
+            <li><strong>川崎定理（Kawasaki's Theorem）</strong>：一個內部頂點能平摺的充要條件為其相鄰角度交替相加各等於 180°。</li>
+          </ul>
+        </div>
+        <div class="help-section">
+          <h4><i class="fa-solid fa-hand-pointer"></i> 互動小技巧</h4>
+          <ul>
+            <li>在 <strong>2D 展開圖</strong> 開啟「點擊切換山谷」，可手動探索不同山谷線組合對前川定理與 3D 摺疊的影響。</li>
+            <li>在 <strong>3D 模擬</strong> 切換「逆光透視」模式，可模擬將實體摺紙作品對著窗光或燈箱欣賞的絕美幾何光影。</li>
+            <li>左下角的 <strong>LiyuChillGuy 吉祥物</strong> 可自由拖曳到畫面任意角落，雙擊即可回到左下角！</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary modal-close" data-close="help-modal">
+          <i class="fa-solid fa-check"></i> 我瞭解了
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 專為實體列印準備的隱藏容器（僅於 @media print 顯示） -->
+  <div id="print-sheet-container" class="print-only" aria-hidden="true"></div>
+
+  <!-- 輕量訊息提示 Toast -->
+  <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+  <!-- Three.js 與 OrbitControls CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" crossorigin="anonymous"></script>
+
+  <!-- 系統模組腳本 -->
+  <script src="js/tessellations.js"></script>
+  <script src="js/creaseRenderer.js"></script>
+  <script src="js/simulator3d.js"></script>
+  <script src="js/exporter.js"></script>
+  <script src="js/mascot.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
